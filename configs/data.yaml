@@ -1,0 +1,75 @@
+# Dataset configuration
+dataset:
+  name: refrigerator_items
+  description: Food-101 + custom refrigerator item classes
+
+  # Food-101 source
+  food101:
+    url: http://data.vision.ee.ethz.ch/cvl/food-101.tar.gz
+    archive_name: food-101.tar.gz
+    num_classes: 101
+    images_per_class: 1000
+
+  # Custom classes for refrigerator items
+  custom_classes:
+    - name: pots_and_pans
+      description: Cookware, pots, pans, baking trays
+    - name: bottles
+      description: Glass and plastic bottles
+    - name: water_containers
+      description: Water jugs, containers, pitchers
+
+  # Image settings
+  image:
+    height: 224
+    width: 224
+    channels: 3
+    format: RGB
+
+  # Split ratios (applied to Food-101 training data)
+  split:
+    train_ratio: 0.8
+    val_ratio: 0.1
+    test_ratio: 0.1
+    preserve_food101_test: true
+    seed: 42
+
+  # Preprocessing
+  preprocessing:
+    # Use ResNet50-specific preprocessing (NOT simple /255)
+    method: keras_resnet50
+    input_shape: [224, 224, 3]
+
+  # Augmentation
+  augmentation:
+    training_only: true
+    horizontal_flip: true
+    rotation_range: 15
+    zoom_range: 0.1
+    width_shift_range: 0.1
+    height_shift_range: 0.1
+    brightness_range: [0.9, 1.1]
+    contrast_range: [0.9, 1.1]
+
+# Class architecture design
+class_architecture:
+  # OPTION B: Hierarchical approach
+  # Level 1: food vs non-food classification
+  # Level 2: Fine-grained classification within category
+  type: hierarchical
+
+  level1_classes:
+    - food
+    - cookware
+    - bottle
+    - water_container
+    - unknown
+
+  # Food-101 provides 101 food sub-classes
+  # Custom classes provide 3 non-food categories
+  # Total distinct labels: 101 food + 3 non-food = 104
+  # Plus "unknown" for low-confidence = 105 total possible outputs
+
+  # Alternative: flat multi-class
+  # type: flat
+  # total_classes: 104

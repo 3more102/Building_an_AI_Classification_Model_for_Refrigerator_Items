@@ -1,0 +1,23 @@
+# Inference configuration
+inference:
+  model_path: checkpoints/resnet50_stage2_best.keras
+  confidence_threshold: 0.3
+  top_k: 5
+  class_mapping_path: data/metadata/class_mapping.json
+  preprocessing: keras_resnet50
+  input_shape: [224, 224, 3]
+
+# API configuration
+api:
+  host: "0.0.0.0"
+  port: 8000
+  title: "Refrigerator Items Classifier API"
+  description: "AI-powered classification of refrigerator items"
+  version: "1.0.0"
+
+# Demo configuration
+demo:
+  title: "Refrigerator Items Classifier"
+  description: "Upload an image to classify refrigerator items"
+  max_image_size_mb: 10
+  confidence_threshold: 0.3

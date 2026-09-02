@@ -1,0 +1,87 @@
+﻿# Virtual environments
+.venv/
+venv/
+env/
+
+# Python cache
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Testing / tooling cache
+.pytest_cache/
+.mypy_cache/
+.cache/
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+Thumbs.db
+.DS_Store
+
+# Logs
+*.log
+logs/
+
+# Training run caches
+wandb/
+runs/
+
+# Build artifacts
+build/
+dist/
+*.egg-info/
+
+# Local pip cache
+.pip_cache/
+pip-cache/
+
+# Local Git config file used for this project
+.gitconfig
+
+# Real environment secrets
+.env
+.env.*
+!.env.example
+
+# Large datasets - keep local / download in Colab
+data/
+
+# Training artifacts
+checkpoints/
+outputs/
+
+# Exported/trained models
+models/
+
+# Python environments and caches
+.venv/
+venv/
+.pip_cache/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Local configuration / secrets
+.gitconfig
+.env
+.env.*
+!.env.example
+
+# Keep source code even though root data/models are ignored
+!src/data/
+!src/data/**
+!src/models/
+!src/models/**
+
+# Python generated cache
+__pycache__/
+*.pyc
+*.pyo

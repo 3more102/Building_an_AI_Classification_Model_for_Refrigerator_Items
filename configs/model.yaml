@@ -1,0 +1,76 @@
+# Model configuration
+model:
+  # Primary architecture
+  backbone: ResNet50
+  weights: imagenet
+  input_shape: [224, 224, 3]
+
+  # Feature extraction (Stage 1)
+  feature_extraction:
+    include_top: false
+    freeze_backbone: true
+
+  # Classification head
+  classification_head:
+    global_avg_pool: true
+    dense_1:
+      units: 512
+      activation: relu
+    dropout_1:
+      rate: 0.3
+    dense_2:
+      units: 256
+      activation: relu
+    dropout_2:
+      rate: 0.2
+    output:
+      units: null  # Set to num_classes at runtime
+      activation: softmax
+
+  # Fine-tuning (Stage 2)
+  fine_tuning:
+    unfreeze_from_layer: 143  # Unfreeze last ~30 layers of ResNet50
+    learning_rate: 0.00005
+    freeze_batch_norm: true
+
+  # Alternative models for comparison
+  alternatives:
+    - name: EfficientNetB0
+      weights: imagenet
+      include_top: false
+    - name: MobileNetV3Small
+      weights: imagenet
+      include_top: false
+
+# Hyperparameters
+training:
+  # Stage 1: Feature extraction
+  stage1:
+    optimizer: adam
+    learning_rate: 0.001
+    batch_size: 32
+    epochs: 30
+    early_stopping_patience: 8
+    reduce_lr_patience: 4
+    reduce_lr_factor: 0.5
+    min_lr: 0.00001
+
+  # Stage 2: Fine-tuning
+  stage2:
+    optimizer: adam
+    learning_rate: 0.00005
+    batch_size: 16
+    epochs: 20
+    early_stopping_patience: 6
+    reduce_lr_patience: 3
+    reduce_lr_factor: 0.5
+    min_lr: 0.000001
+
+  # Reproducibility
+  seed: 42
+
+# Hardware
+hardware:
+  device: auto  # auto, cpu, gpu
+  mixed_precision: false
+  num_workers: 4
