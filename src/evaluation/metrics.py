@@ -5,7 +5,6 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
-import tensorflow as tf
 from sklearn.metrics import (
     accuracy_score,
     classification_report,
@@ -30,24 +29,37 @@ class ModelEvaluator:
         y_pred: np.ndarray,
         class_names: list[str] | None = None,
     ) -> dict[str, Any]:
-        """Compute comprehensive classification metrics."""
-        # Basic metrics
-        accuracy = accuracy_score(y_true, y_pred)
-        macro_precision = precision_score(y_true, y_pred, average="macro", zero_division=0)
-        macro_recall = recall_score(y_true, y_pred, average="macro", zero_division=0)
-        macro_f1 = f1_score(y_true, y_pred, average="macro", zero_division=0)
-        weighted_f1 = f1_score(y_true, y_pred, average="weighted", zero_division=0)
+        """Compute metrics over the named class universe, or all observed labels.
 
-        # Per-class metrics
+        With class_names, index i is class_names[i]. Classes absent from both
+        inputs retain a zero-support row/column and contribute zero to macro
+        averages. Without names, labels come from the union of both inputs.
+        """
+        observed_labels = np.union1d(y_true, y_pred)
+        labels = observed_labels
+        if class_names is not None:
+            if not class_names:
+                raise ValueError("class_names must not be empty")
+            labels = np.arange(len(class_names))
+            unknown = np.setdiff1d(observed_labels, labels)
+            if unknown.size:
+                raise ValueError(f"labels without a class name: {unknown.tolist()}")
+
+        accuracy = accuracy_score(y_true, y_pred)
+        metric_args = {"labels": labels, "zero_division": 0}
+        macro_precision = precision_score(y_true, y_pred, average="macro", **metric_args)
+        macro_recall = recall_score(y_true, y_pred, average="macro", **metric_args)
+        macro_f1 = f1_score(y_true, y_pred, average="macro", **metric_args)
+        weighted_f1 = f1_score(y_true, y_pred, average="weighted", **metric_args)
+
         per_class_report = classification_report(
             y_true, y_pred,
+            labels=labels,
             target_names=class_names,
             output_dict=True,
             zero_division=0,
         )
-
-        # Confusion matrix
-        cm = confusion_matrix(y_true, y_pred)
+        cm = confusion_matrix(y_true, y_pred, labels=labels)
 
         self.results = {
             "accuracy": float(accuracy),
@@ -58,7 +70,7 @@ class ModelEvaluator:
             "per_class": per_class_report,
             "confusion_matrix": cm.tolist(),
             "num_samples": len(y_true),
-            "num_classes": len(class_names) if class_names else len(np.unique(y_true)),
+            "num_classes": len(labels),
         }
 
         logger.info(f"Accuracy: {accuracy:.4f}")
