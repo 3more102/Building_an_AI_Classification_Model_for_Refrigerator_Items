@@ -1,12 +1,13 @@
 """Data preparation and preprocessing."""
 
 import json
+from collections import Counter
 from pathlib import Path
 from typing import Any
 
 from PIL import Image
 
-from src.utils.config import load_config, ensure_dir
+from src.utils.config import ensure_dir, load_config
 from src.utils.logging import logger
 
 
@@ -113,6 +114,11 @@ class DataPreparator:
 
         # Combined mapping (flat multi-class)
         all_classes = food_classes + custom_classes
+        # Every output index must identify exactly one class. Reject collisions
+        # before creating or replacing the metadata artifact.
+        duplicates = [name for name, count in Counter(all_classes).items() if count > 1]
+        if duplicates:
+            raise ValueError(f"Duplicate class names: {duplicates}")
         class_to_idx = {cls: idx for idx, cls in enumerate(all_classes)}
         idx_to_class = {idx: cls for cls, idx in class_to_idx.items()}
 
