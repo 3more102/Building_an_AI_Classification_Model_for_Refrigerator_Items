@@ -29,9 +29,13 @@ class DataValidator:
             if image_path.suffix.lower() not in self.SUPPORTED_EXTENSIONS:
                 return False, f"Unsupported extension: {image_path.suffix}"
 
-            # Try to open and verify
+            # Verify the container first, then reopen it to decode pixels:
+            # verify() invalidates the image handle and some formats (e.g.
+            # JPEG) can pass verification despite a truncated pixel payload.
             with Image.open(image_path) as img:
                 img.verify()
+            with Image.open(image_path) as img:
+                img.load()
 
             return True, "Valid"
 
