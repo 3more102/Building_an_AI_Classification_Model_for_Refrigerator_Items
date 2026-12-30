@@ -32,7 +32,14 @@ class EvaluationPlots:
     ) -> None:
         """Plot confusion matrix."""
         if normalize:
-            cm_normalized = cm.astype("float") / cm.sum(axis=1)[:, np.newaxis]
+            # A named class can have zero true samples in a split. Its row
+            # has no empirical distribution; show zeros rather than NaN
+            # cells that disappear from the heatmap.
+            row_totals = cm.sum(axis=1, keepdims=True)
+            cm_normalized = np.divide(
+                cm, row_totals, out=np.zeros_like(cm, dtype=float),
+                where=row_totals != 0,
+            )
             plot_data = cm_normalized
             fmt = ".2f"
         else:
