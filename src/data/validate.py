@@ -1,13 +1,37 @@
 """Data validation module."""
 
 import json
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import Any
 
 from PIL import Image
 
 from src.utils.config import load_config
 from src.utils.logging import logger
+
+
+def canonical_split_path(path: str) -> str:
+    """Normalise separator and dot aliases without resolving filesystem paths."""
+    return PurePosixPath(path.replace("\\", "/")).as_posix()
+
+
+def split_overlap_counts(
+    train_files: list[str], val_files: list[str], test_files: list[str]
+) -> dict[str, int]:
+    """Count each distinct overlapping image once in the total."""
+    train_set, val_set, test_set = (
+        {canonical_split_path(path) for path in files}
+        for files in (train_files, val_files, test_files)
+    )
+    train_val_overlap = train_set & val_set
+    train_test_overlap = train_set & test_set
+    val_test_overlap = val_set & test_set
+    return {
+        "train_val_overlap": len(train_val_overlap),
+        "train_test_overlap": len(train_test_overlap),
+        "val_test_overlap": len(val_test_overlap),
+        "total_overlap": len(train_val_overlap | train_test_overlap | val_test_overlap),
+    }
 
 
 class DataValidator:
@@ -125,20 +149,7 @@ class DataValidator:
         test_files: list[str],
     ) -> dict[str, Any]:
         """Check for overlap between splits."""
-        train_set = set(train_files)
-        val_set = set(val_files)
-        test_set = set(test_files)
-
-        train_val_overlap = train_set & val_set
-        train_test_overlap = train_set & test_set
-        val_test_overlap = val_set & test_set
-
-        return {
-            "train_val_overlap": len(train_val_overlap),
-            "train_test_overlap": len(train_test_overlap),
-            "val_test_overlap": len(val_test_overlap),
-            "total_overlap": len(train_val_overlap | train_test_overlap | val_test_overlap),
-        }
+        return split_overlap_counts(train_files, val_files, test_files)
 
     def generate_report(self, data_dir: Path, output_path: Path | None = None) -> str:
         """Generate a dataset validation report."""

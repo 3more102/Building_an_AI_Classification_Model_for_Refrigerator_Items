@@ -8,6 +8,7 @@ import numpy as np
 from sklearn.model_selection import train_test_split
 
 from src.utils.config import load_config, ensure_dir
+from src.data.validate import canonical_split_path, split_overlap_counts
 from src.utils.logging import logger
 
 
@@ -72,19 +73,10 @@ class DataSplitter:
         test_files: list[str],
     ) -> dict[str, Any]:
         """Validate split integrity."""
-        train_set = set(train_files)
-        val_set = set(val_files)
-        test_set = set(test_files)
-
-        # Check for overlaps
-        train_val_overlap = len(train_set & val_set)
-        train_test_overlap = len(train_set & test_set)
-        val_test_overlap = len(val_set & test_set)
-
         # Check class distribution per split
         def get_class_from_path(path: str) -> str:
             # Path format: class_name/image_id.jpg or similar
-            parts = path.replace("\\", "/").split("/")
+            parts = canonical_split_path(path).split("/")
             if len(parts) >= 2:
                 return parts[-2]  # Parent directory is class name
             return path
@@ -98,10 +90,7 @@ class DataSplitter:
             "val_count": len(val_files),
             "test_count": len(test_files),
             "total": len(train_files) + len(val_files) + len(test_files),
-            "train_val_overlap": train_val_overlap,
-            "train_test_overlap": train_test_overlap,
-            "val_test_overlap": val_test_overlap,
-            "total_overlap": train_val_overlap + train_test_overlap + val_test_overlap,
+            **split_overlap_counts(train_files, val_files, test_files),
             "train_classes": len(train_classes),
             "val_classes": len(val_classes),
             "test_classes": len(test_classes),
